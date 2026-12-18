@@ -20,7 +20,7 @@ Nothing is ever created here. A token whose thread belongs somewhere else - past
 activity, say - shows a short notice to someone who may embed discussions, and nothing to anyone else.
 A token anywhere no discussion can belong (the front page, a block, a user's profile) is removed.
 
-The filter switches itself on site-wide when installed, at the end of the filter order. It must stay
-**On**: without it no one sees any discussion.
+The filter is installed disabled. Turn it **On** under *Site administration > Plugins > Filters >
+Manage filters*: without it no one sees any discussion.
 
 Requires `local_embeddiscussion`. GNU GPL v3 or later.
