@@ -136,6 +136,46 @@ final class text_filter_test extends \advanced_testcase {
     }
 
     /**
+     * Core shows a student a restricted section's summary, and a restricted activity's description on
+     * the course page, as a teaser. A discussion in either could not be used, so it is left out for
+     * the student. A teacher, who can open both, still sees it.
+     */
+    public function test_tokens_where_the_section_or_activity_is_closed(): void {
+        global $DB;
+
+        $course = $this->getDataGenerator()->create_course(['numsections' => 1]);
+        $page = $this->getDataGenerator()->create_module('page', ['course' => $course->id, 'section' => 0]);
+        $section = $this->generator()->create_section_thread(['courseid' => $course->id, 'section' => 1]);
+        $activity = $this->generator()->create_thread(['cmid' => $page->cmid]);
+        $student = $this->getDataGenerator()->create_and_enrol($course, 'student');
+        $teacher = $this->getDataGenerator()->create_and_enrol($course, 'editingteacher');
+
+        $restricted = json_encode(\core_availability\tree::get_root_json([
+            \availability_date\condition::get_json('>=', time() + YEARSECS),
+        ]));
+        $DB->set_field('course_sections', 'availability', $restricted, ['id' => $section->sectionid]);
+        $DB->set_field('course_modules', 'availability', $restricted, ['id' => $page->cmid]);
+        rebuild_course_cache($course->id, true);
+
+        $coursecontext = \context_course::instance($course->id);
+        $cmcontext = \context_module::instance($page->cmid);
+
+        $this->setUser($student);
+        $this->assertSame('', $this->filter(token::html($section->embedkey), $coursecontext));
+        $this->assertSame('', $this->filter(token::html($activity->embedkey), $cmcontext));
+
+        $this->setUser($teacher);
+        $this->assertStringContainsString(
+            'data-threadid="' . $section->id . '"',
+            $this->filter(token::html($section->embedkey), $coursecontext)
+        );
+        $this->assertStringContainsString(
+            'data-threadid="' . $activity->id . '"',
+            $this->filter(token::html($activity->embedkey), $cmcontext)
+        );
+    }
+
+    /**
      * Anywhere no thread can belong - the front page, a user's profile - a token becomes nothing.
      */
     public function test_tokens_outside_a_course(): void {

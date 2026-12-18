@@ -16,6 +16,7 @@
 
 namespace filter_embeddiscussion;
 
+use local_embeddiscussion\manager;
 use local_embeddiscussion\output\embed;
 use local_embeddiscussion\threads;
 use local_embeddiscussion\token;
@@ -77,6 +78,13 @@ class text_filter extends \core_filters\text_filter {
             // from elsewhere does not resolve. Worth telling someone who can fix it; everyone else
             // sees nothing.
             return has_capability('local/embeddiscussion:embed', $this->context) ? embed::render_not_found() : '';
+        }
+
+        // Core shows a restricted section's summary, and a restricted activity's description on the
+        // course page, as a teaser to someone who cannot open it yet. The discussion's web services
+        // would refuse them, so nothing is shown in its place. A teacher who can open it sees it.
+        if (!manager::can_view_thread($row)) {
+            return '';
         }
 
         return embed::render_thread($row);

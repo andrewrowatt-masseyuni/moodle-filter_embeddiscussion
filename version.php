@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'filter_embeddiscussion';
-$plugin->release = '2.0.0';
-$plugin->version = 2026101800;
+$plugin->release = '2.0.1';
+$plugin->version = 2026121800;
 $plugin->requires = 2024100700;
 $plugin->supported = [405, 501];
 $plugin->maturity = MATURITY_BETA;
 $plugin->dependencies = [
-    'local_embeddiscussion' => 2026101800,
+    'local_embeddiscussion' => 2026121800,
 ];
